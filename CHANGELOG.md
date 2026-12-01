@@ -2,6 +2,15 @@
 
 Changes in each version of IRIOS Media for WooCommerce. Download any version from the [releases](../../releases).
 
+## Unreleased
+
+### Fixed
+
+- **A banner wider than the room the theme leaves fits in it.** The creative is shown at its own size (a 728×90 is
+  728 px wide), so in a narrower column or a padded card it stuck out on both sides. It is now scaled down to the room
+  there is, never up, with its "Sponsored" label at its top-right corner, and follows the room when the window is
+  resized.
+
 ## 1.4.0 - 2026-11-26
 
 ### Changed

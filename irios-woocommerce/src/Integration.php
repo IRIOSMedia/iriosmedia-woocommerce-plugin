@@ -192,7 +192,7 @@ final class Integration extends \WC_Integration {
 			'push_repeat_days'         => array(
 				'title'             => 'Ask again after (days)',
 				'type'              => 'number',
-				'description'       => 'If the shopper did not answer the browser prompt, it is not shown again until these days have passed (0: on every visit).',
+				'description'       => 'If the shopper says no (NO in the invitation, or the browser prompt closed without allowing), they are not invited again until these days have passed (0: on every visit). A shopper who leaves without answering is invited again on the next visit.',
 				'default'           => $defaults['push_repeat_days'],
 				'custom_attributes' => array( 'min' => 0, 'step' => 1 ),
 			),

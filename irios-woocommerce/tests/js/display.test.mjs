@@ -175,7 +175,7 @@ describe("push notifications", () => {
     expect(registered).toEqual([]);
   });
 
-  it("after N pages: from the Nth page of the visit; if not answered, not again until the days have passed", async () => {
+  it("after N pages: from the Nth page of the visit; if the shopper said no, not again until the days have passed", async () => {
     const registered = [];
     const visit = (window) => {
       browser(registered)(window);
@@ -194,5 +194,30 @@ describe("push notifications", () => {
     store = storefront({ page: { type: "page", pageType: "HOMEPAGE" }, config: pushConfig("after_pages"), before: asked });
     await settle(60);
     expect(registered).toHaveLength(1); // 30 days not passed yet
+  });
+
+  it("remembers only an answer («NO» in the invitation, or the browser's prompt), not an invitation left unanswered", async () => {
+    const registered = [];
+    const withPrompt = (window) => {
+      browser(registered)(window);
+      window.Notification.requestPermission = () => Promise.resolve("default");
+    };
+    store = storefront({ page: { type: "page", pageType: "CONFIRMATION" }, config: pushConfig("after_purchase"), before: withPrompt });
+    await settle(60);
+    expect(registered).toHaveLength(1);
+    const { window } = store;
+    expect(window.localStorage.getItem("irios_push_asked")).toBeNull(); // invited, not answered yet
+
+    // The IRIOS loader opens the browser's prompt (after «YES»)
+    await window.Notification.requestPermission();
+    expect(Number(window.localStorage.getItem("irios_push_asked"))).toBeGreaterThan(0);
+
+    // «NO» in the IRIOS invitation
+    window.localStorage.clear();
+    const popup = window.document.createElement("div");
+    popup.innerHTML = '<div class="push-notification-popup__button push-notification-popup__button_no">NO</div>';
+    window.document.body.appendChild(popup);
+    popup.firstChild.click();
+    expect(Number(window.localStorage.getItem("irios_push_asked"))).toBeGreaterThan(0);
   });
 });

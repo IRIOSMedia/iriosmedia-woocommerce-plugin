@@ -372,7 +372,7 @@ section if you use them. The fields appear once you enable the feature.
 |---|---|
 | **Ad unit ID** and **Ad unit auth** | The push ad unit, given by IRIOS Media. Both are required: without them, saving shows an error and shoppers are not asked. |
 | **When to ask for permission** | After a purchase (on the order received page), or after a **Number of pages** of the visit (2 by default). |
-| **Ask again after (days)** | When to ask again if the shopper did not answer. 30 by default. With 0, the shopper is asked on every visit. |
+| **Ask again after (days)** | When to ask again if the shopper said no ("NO" in the invitation, or the browser's prompt closed without allowing). 30 by default. With 0, the shopper is asked on every visit. A shopper who leaves without answering is asked again on the next visit. |
 
 The browser prompt is only shown with consent, and at most once per visit. If the shopper withdraws consent, the
 subscription is cancelled.
@@ -698,8 +698,8 @@ Then check each part:
 
 - **Option 1:** use a new private window.
 - **Option 2:** reset the site's notification permission in the browser (the padlock next to the address), and clear
-  the plugin's keys. These are `irios_push_asked` in localStorage, which records when the prompt was last shown (if
-  the shopper did not answer, it is not shown again for **Ask again after (days)**), and `irios_push_visit` and
+  the plugin's keys. These are `irios_push_asked` in localStorage, which records when the shopper last said no (the
+  prompt is then not shown again for **Ask again after (days)**), and `irios_push_visit` and
   `irios_push_pages` in sessionStorage, which record whether the prompt was shown in this visit and the pages seen. To
   clear them, run this in the console:
 
@@ -750,7 +750,7 @@ Common problems:
   fields and why (e.g. `product 6172 · priceHtml: Error: … (file.php:123)`).
 - **A search with one result goes to the product page.** Turn on **Single-result search**.
 - **No push prompt.** Possible causes: there is no consent; the browser blocked notifications; the prompt was already
-  shown in this visit or within **Ask again after (days)** (see [Verification](#verification)); or the service worker
+  shown in this visit, or the shopper said no within **Ask again after (days)** (see [Verification](#verification)); or the service worker
   path does not answer JavaScript without a redirect. Also note that Safari on iPhone and iPad only allows push for
   sites added to the home screen.
 - **Ads or events stop after you enable a caching or optimization plugin.** See [Caching](#caching).

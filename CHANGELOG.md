@@ -4,6 +4,13 @@ Changes in each version of IRIOS Media for WooCommerce. Download any version fro
 
 ## Unreleased
 
+### Changed
+
+- **Push: a shopper who left without answering is invited again on the next visit.** Until now the invitation counted
+  as asked as soon as it was shown, so a shopper who went to another page without seeing or answering it was not
+  invited again for **Ask again after (days)**. Now only a "no" counts: "NO" in the invitation, or the browser's
+  prompt closed without allowing. The help text of the setting says so.
+
 ### Fixed
 
 - **A banner wider than the room the theme leaves fits in it.** The creative is shown at its own size (a 728×90 is

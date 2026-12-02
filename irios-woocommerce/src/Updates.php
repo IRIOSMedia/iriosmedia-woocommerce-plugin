@@ -90,7 +90,7 @@ final class Updates {
 		if ( ! current_user_can( 'update_plugins' ) || ! preg_match( '/^\d+\.\d+\.\d+$/', IRIOS_WC_VERSION ) ) {
 			return null;
 		}
-		if ( ! apply_filters( 'irios_woocommerce_check_updates', true ) ) {
+		if ( ! Settings::load()->check_updates() || ! apply_filters( 'irios_woocommerce_check_updates', true ) ) {
 			return null;
 		}
 		$release = self::latest();

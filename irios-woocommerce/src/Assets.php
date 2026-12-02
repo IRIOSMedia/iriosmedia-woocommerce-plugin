@@ -60,6 +60,9 @@ final class Assets {
 	 * the page starts loading, instead of when the deferred plugin JS runs at the end of the page; the JS then uses
 	 * that answer. Only when the consent is already known in the <head> (the same check as the JS): otherwise the JS
 	 * asks, as before. Visitor-independent, so a cached page is fine; the store checks the consent again.
+	 *
+	 * It also defines a small window.IriosWoo that keeps the calls a consent platform or the theme make before the
+	 * plugin JS loads (setConsent, track): the plugin JS applies them when it starts, so none is lost.
 	 */
 	public static function early_context(): void {
 		$settings = Settings::load();
@@ -75,11 +78,16 @@ final class Assets {
 				'mode'     => $settings->consent_mode(),
 				'category' => Consent::CATEGORY,
 				'cookie'   => Consent::ASESOR_COOKIE,
+				'external' => Consent::COOKIE,
 				'url'      => esc_url_raw( rest_url( 'irios/v1/context' ) ),
 				'nonce'    => wp_create_nonce( 'wp_rest' ),
 			)
 		);
-		$script = '(function(w,d,c){function y(){if(c.mode==="always"){return true;}if(c.mode==="asesor_cookies"){'
+		$script = '(function(w,d,c){if(!w.IriosWoo){var q=[],k=function(n){return function(){q.push([n,Array.prototype.slice.call(arguments)]);};};'
+			. 'w.IriosWoo={_queued:true,_queue:q,setConsent:k("setConsent"),track:k("track")};}'
+			. 'function y(){if(c.mode==="always"){return true;}'
+			. 'if(c.mode==="external"){return (" "+d.cookie+";").indexOf(" "+c.external+"=1;")!==-1;}'
+			. 'if(c.mode==="asesor_cookies"){'
 			. 'var n=(w.cdpCookiesConfig&&w.cdpCookiesConfig.cookieName)||c.cookie,p=d.cookie?d.cookie.split("; "):[],i;'
 			. 'for(i=0;i<p.length;i++){if(p[i].indexOf(n+"=")===0){'
 			. 'try{return JSON.parse(decodeURIComponent(p[i].slice(n.length+1)))[c.category]===true;}catch(e){return false;}}}'
@@ -135,6 +143,7 @@ final class Assets {
 			'consentMode'     => $settings->consent_mode(),
 			'consentCategory' => Consent::CATEGORY,
 			'asesorCookie'    => Consent::ASESOR_COOKIE,
+			'consentCookie'   => Consent::COOKIE,
 			'contextUrl'      => esc_url_raw( rest_url( 'irios/v1/context' ) ),
 			'restNonce'       => wp_create_nonce( 'wp_rest' ),
 			// Where a consent withdrawal is reported, so IRIOS Media erases the shopper's data (Revocations)

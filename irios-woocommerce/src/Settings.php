@@ -14,6 +14,8 @@ final class Settings {
 	public const CONSENT_ALWAYS         = 'always';
 	/** "Asesor de Cookies RGPD" banner (slug asesor-cookies-para-la-ley-en-espana): does not use the WP Consent API. */
 	public const CONSENT_ASESOR_COOKIES = 'asesor_cookies';
+	/** A consent platform of the store's own (OneTrust, Cookiebot…) calls window.IriosWoo.setConsent(true | false). */
+	public const CONSENT_EXTERNAL = 'external';
 
 	/**
 	 * Automatic positions of a Display placement: the common catalog of every IRIOS Media integration (WooCommerce,
@@ -71,9 +73,11 @@ final class Settings {
 	public const PUSH_AFTER_PAGES    = 'after_pages';
 
 	private const DEFAULTS = array(
-		// "Enable IRIOS Media": on by default so that 1.0 installs (which had no such switch) keep working; nothing is
-		// loaded anyway until the domain and the Store ID are set
-		'enabled'                  => 'yes',
+		// "Enable IRIOS Media": off until the store turns it on. Stores that saved their settings before the switch
+		// existed (1.0) keep it on: see the constructor
+		'enabled'                  => 'no',
+		// "Tell me about new versions": the update check against the public repo's releases (Updates)
+		'check_updates'            => 'yes',
 		'js_domain'                => '',
 		'store_id'                 => '',
 		'sponsored_enabled'        => 'no',
@@ -118,6 +122,10 @@ final class Settings {
 			$value                = $values[ $key ] ?? $default;
 			$this->values[ $key ] = is_scalar( $value ) ? trim( (string) $value ) : $default;
 		}
+		// Settings saved by 1.0, which had no "Enable IRIOS Media": the store was running, so it stays on
+		if ( array() !== $values && ! array_key_exists( 'enabled', $values ) ) {
+			$this->values['enabled'] = 'yes';
+		}
 	}
 
 	/**
@@ -140,6 +148,11 @@ final class Settings {
 	/** @return array<string,string> */
 	public static function defaults(): array {
 		return self::DEFAULTS;
+	}
+
+	/** "Tell me about new versions" (General): whether the admin checks the public repo for a newer release. */
+	public function check_updates(): bool {
+		return 'no' !== $this->values['check_updates'];
 	}
 
 	/** "Enable IRIOS Media" switch (General). */
@@ -487,7 +500,9 @@ final class Settings {
 
 	public function consent_mode(): string {
 		$mode = $this->values['consent_mode'];
-		return in_array( $mode, array( self::CONSENT_ALWAYS, self::CONSENT_ASESOR_COOKIES ), true ) ? $mode : self::CONSENT_WP_CONSENT_API;
+		return in_array( $mode, array( self::CONSENT_ALWAYS, self::CONSENT_ASESOR_COOKIES, self::CONSENT_EXTERNAL ), true )
+			? $mode
+			: self::CONSENT_WP_CONSENT_API;
 	}
 
 

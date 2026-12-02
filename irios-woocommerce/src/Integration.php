@@ -60,13 +60,21 @@ final class Integration extends \WC_Integration {
 				'description' => 'Numeric ID of the store in IRIOS Media.',
 				'default'     => $defaults['store_id'],
 			),
+			'check_updates'            => array(
+				'title'       => 'Tell me about new versions',
+				'type'        => 'checkbox',
+				'label'       => 'Show a notice when there is a newer release of the plugin',
+				'description' => 'At most twice a day, WordPress asks GitHub for the latest release of the plugin. Nothing about the store is sent.',
+				'default'     => $defaults['check_updates'],
+			),
 			'consent_mode'             => array(
 				'title'       => 'Consent',
 				'type'        => 'select',
 				'options'     => array(
 					Settings::CONSENT_WP_CONSENT_API => 'WP Consent API (recommended)',
 					Settings::CONSENT_ASESOR_COOKIES => 'Asesor de Cookies RGPD (webartesanal.com banner)',
-					Settings::CONSENT_ALWAYS         => 'Always (the store handles consent another way)',
+					Settings::CONSENT_EXTERNAL       => 'External consent platform (it calls window.IriosWoo.setConsent(true | false))',
+					Settings::CONSENT_ALWAYS         => 'Always (consent handled elsewhere)',
 				),
 				'description' => 'Until the visitor accepts marketing cookies, only contextual ads are requested: no identifiers, no IRIOS Media cookies and no events.',
 				'default'     => $defaults['consent_mode'],
@@ -74,7 +82,7 @@ final class Integration extends \WC_Integration {
 
 			// ---- Sensitive data (health…): kept away from the shopper's profile ------------------------------------
 			'section_sensitive'        => array(
-				'title'       => 'Sensitive Data',
+				'title'       => 'Privacy',
 				'type'        => 'title',
 				'description' => 'What a shopper looks at or buys can reveal their health (GDPR, art. 9), and ads cannot be based on profiles built with it (DSA, art. 26.3). On sensitive pages and searches no events are sent to IRIOS Media and the ads are requested without identifiers, as without consent; cart events leave out the sensitive products, and orders with a sensitive product are not sent to IRIOS Media.',
 			),
@@ -85,9 +93,9 @@ final class Integration extends \WC_Integration {
 				'default'     => $defaults['sensitive_categories'],
 			),
 			'sensitive_searches'       => array(
-				'title'       => 'Searches',
+				'title'       => 'Treat all searches as sensitive',
 				'type'        => 'checkbox',
-				'label'       => 'Treat all searches as sensitive',
+				'label'       => 'No search events, and search ads without identifiers',
 				'description' => 'A search is free text and can reveal a health condition from any page. When checked, no search events are sent and the ads of the search results and of the live search are requested without identifiers.',
 				'default'     => $defaults['sensitive_searches'],
 			),
@@ -99,7 +107,7 @@ final class Integration extends \WC_Integration {
 				'description' => 'Product ads in the search results, with the same card as the other products and the ad label.',
 			),
 			'sponsored_enabled'        => array(
-				'title'   => 'Enable',
+				'title'   => 'Enable Sponsored Products',
 				'type'    => 'checkbox',
 				'label'   => 'Show Sponsored Products in the search results',
 				'default' => $defaults['sponsored_enabled'],
@@ -130,7 +138,7 @@ final class Integration extends \WC_Integration {
 				'description' => 'Image and video ads in placements of the site: in an automatic position or with [irios_display tag="TAG"] wherever you want to show it (a page, the home page, a WPBakery element, a block, a widget or a category description). When disabled, the shortcodes show nothing.',
 			),
 			'banners_enabled'          => array(
-				'title'   => 'Enable',
+				'title'   => 'Enable Display',
 				'type'    => 'checkbox',
 				'label'   => 'Show IRIOS Media display ads',
 				'default' => $defaults['banners_enabled'],
@@ -158,7 +166,7 @@ final class Integration extends \WC_Integration {
 				),
 			),
 			'push_enabled'             => array(
-				'title'   => 'Enable',
+				'title'   => 'Enable Push Notifications',
 				'type'    => 'checkbox',
 				'label'   => 'Ask shoppers to subscribe to IRIOS Media push notifications',
 				'default' => $defaults['push_enabled'],

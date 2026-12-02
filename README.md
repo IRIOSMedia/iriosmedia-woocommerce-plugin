@@ -36,7 +36,7 @@ IRIOS Media tied to the shopper:
 - Cart events leave those products out.
 - Orders that include them are not given to IRIOS Media.
 
-See [Sensitive Data](#sensitive-data) for the details.
+See [Privacy](#sensitive-data) for the details.
 
 **Requirements:** WordPress 6.4+, PHP 8.1+ and WooCommerce 8.5+. The store must be served over HTTPS, because push
 notifications and the sync service need it.
@@ -62,8 +62,8 @@ Then follow these steps:
    ([Consent and the cookie banner](#consent)).
 3. **General settings.** In **WooCommerce → Settings → Integration → IRIOS Media**, enter the IRIOS Media domain and
    the Store ID, and save. From this moment, events are sent for visitors who give consent ([General](#general)).
-4. **Sensitive Data.** Mark the health-related product categories, and decide whether every search is sensitive
-   ([Sensitive Data](#sensitive-data)). Do this before going live: until you do it, nothing is filtered.
+4. **Privacy.** Mark the health-related product categories, and decide whether every search is sensitive
+   ([Privacy](#sensitive-data)). Do this before going live: until you do it, nothing is filtered.
 5. **Sponsored Products** (optional). Enable it and add the search results positions with their ad units
    ([Sponsored Products](#sponsored-products)).
 6. **Display** (optional). Enable it, add the placements, and put the `[irios_display]` shortcodes where you need them
@@ -111,8 +111,9 @@ To update:
 3. Purge the page cache and the CDN, if the store has them ([Caching](#caching)).
 
 To know about new versions, the store checks the public list of releases on GitHub. It does this at most every 12
-hours, and only when one of those admin pages is opened. No store data is sent. To turn the check off, add this to
-your theme or to a custom plugin:
+hours, and only when one of those admin pages is opened. No store data is sent. To turn the check off, untick **Tell
+me about new versions** in General. A developer can also turn it off from code, with this in the theme or in a custom
+plugin:
 
 ```php
 add_filter( 'irios_woocommerce_check_updates', '__return_false' );
@@ -171,10 +172,11 @@ These are the settings every store needs.
 
 | Setting | Description |
 |---|---|
-| Enable IRIOS Media | The main switch. It is on by default, but nothing is loaded until the domain and the Store ID are set. |
+| Enable IRIOS Media | The main switch, off on a new install: turn it on once the domain and the Store ID are set. Nothing is loaded without the domain and the Store ID either. A store that already used the plugin before this switch existed keeps it on. |
 | IRIOS Media domain | The domain of your store's network, given by IRIOS Media. Write it without `https://` and without a path (e.g. `example.iriosmedia.online`). The IRIOS Media scripts are loaded from it. |
 | Store ID | The numeric id of your store in IRIOS Media, given by IRIOS Media. Below it, the page says whether the product webhooks to the sync service are working ([Webhooks](#webhooks)). |
-| Consent | How the plugin knows whether the visitor accepted marketing cookies. The options are **WP Consent API** (recommended, with a compatible banner), **Asesor de Cookies RGPD** (reads that banner's `cdp_cookie_consent` cookie) and **Always** (when the store handles consent another way). See below. |
+| Consent | How the plugin knows whether the visitor accepted marketing cookies. The options are **WP Consent API** (recommended, with a compatible banner), **Asesor de Cookies RGPD** (reads that banner's `cdp_cookie_consent` cookie), **External consent platform** (your consent platform tells the plugin) and **Always** (consent handled elsewhere). See below. |
+| Tell me about new versions | Shows a notice in the admin when there is a newer release of the plugin. On by default. See [Updates](#updates). |
 
 <a id="consent"></a>
 ### Consent and the cookie banner
@@ -214,12 +216,27 @@ Choose the **Consent** mode that matches your banner:
   Without the API, or without a banner that uses it, there is no consent, and an admin notice tells you so.
 - **Asesor de Cookies RGPD**. Use it if your store has that banner (webartesanal.com). Only `"marketing": true` in its
   `cdp_cookie_consent` cookie counts as consent. If the banner is not active, an admin notice tells you so.
+- **External consent platform**. Use it if your store has its own consent platform (OneTrust, Cookiebot, Usercentrics,
+  your own banner…) that does not use the WP Consent API. The platform tells the plugin the shopper's answer by calling
+  `window.IriosWoo.setConsent(true)` when they accept marketing cookies and `window.IriosWoo.setConsent(false)` when
+  they refuse or withdraw them, on every page where it knows the answer. It can call it at any moment, also before the
+  plugin's script has loaded: the call is kept and applied when the script starts. The answer is stored in the
+  `irios_consent` cookie, which the store reads too. Until the platform calls it, there is no consent. For example,
+  with OneTrust:
+
+  ```js
+  window.OptanonWrapper = function () {
+    window.IriosWoo.setConsent( window.OnetrustActiveGroups.indexOf( 'C0004' ) !== -1 );
+  };
+  ```
+
+  (`C0004` is OneTrust's usual "targeting cookies" group; use the group your platform gives to marketing.)
 - **Always**. Every visitor counts as having consented. Use it only when the store obtains consent another way, for
   example with a banner that blocks the plugin's script (`irios-woocommerce-js`) until the visitor gives marketing
   consent. In that case no ads are shown at all before consent, not even contextual ones.
 
 <a id="sensitive-data"></a>
-### Sensitive Data
+### Privacy
 
 Use these settings if your store sells products that can reveal something sensitive about a shopper, such as their health.
 They make sure that nothing about those products reaches IRIOS Media tied to the shopper, even with consent. Until you
@@ -228,7 +245,7 @@ mark a category or make searches sensitive, nothing changes.
 | Setting | Description |
 |---|---|
 | Sensitive categories | The product categories whose pages and products are sensitive (health…). Each one covers all its subcategories, including the ones created later, so mark the parent category only. A product is sensitive if any of its categories is sensitive. A variation is sensitive if its product is. Empty by default. |
-| Searches | **Treat all searches as sensitive** (off by default). Turn it on if needed: a search is free text, and it can reveal a health condition from any page. |
+| Treat all searches as sensitive | Off by default. Turn it on if needed: a search is free text, and it can reveal a health condition from any page. |
 
 **How to mark the categories.** The setting takes one line: how many categories are marked and which ones (for
 example "2 categories marked: Health, Beauty > Skin"), or "No sensitive categories". Click **Show categories** to see
@@ -271,7 +288,7 @@ fields appear once you enable the feature.
 
 | Setting | Description |
 |---|---|
-| Enable | Shows ads in the search results and in the live search. |
+| Enable Sponsored Products | Shows ads in the search results and in the live search. |
 | Search results positions | One row per ad, with its **Position**, **Ad unit ID** and **Auth** (see below). You need at least one row. Without it, saving shows an error and no ads are shown. |
 | Sponsored label | The text shown on the sponsored cards. It is "Sponsored" by default, translated to the store language. Do not leave it empty. |
 | Single-result search | Keeps the results page when a search has a single result, instead of redirecting to the product, so that ads can be shown. |
@@ -374,8 +391,9 @@ section if you use them. The fields appear once you enable the feature.
 | **When to ask for permission** | After a purchase (on the order received page), or after a **Number of pages** of the visit (2 by default). |
 | **Ask again after (days)** | When to ask again if the shopper said no ("NO" in the invitation, or the browser's prompt closed without allowing). 30 by default. With 0, the shopper is asked on every visit. A shopper who leaves without answering is asked again on the next visit. |
 
-The browser prompt is only shown with consent, and at most once per visit. If the shopper withdraws consent, the
-subscription is cancelled.
+The browser prompt is only shown with consent, at most once per visit, and never on the page of a sensitive category
+or product ([Privacy](#sensitive-data)): the subscription carries the shopper's identifiers. If the shopper withdraws
+consent, the subscription is cancelled.
 
 #### The service worker
 
@@ -687,7 +705,7 @@ Then check each part:
 4. **Display.** Open a page with a manual placement, a product category and a product page. Each placement logs a
    line, also when there are no ads (in that case nothing is shown). Check the desktop and mobile placements with a
    real device or a narrow window.
-5. **Sensitive Data.** Open a product of a sensitive category. No `page-view` or `product-view` is logged, and its ads
+5. **Privacy.** Open a product of a sensitive category. No `page-view` or `product-view` is logged, and its ads
    are requested without identifiers.
 6. **Push Notifications.** Check the service worker path as described in
    [Push Notifications](#push-notifications). With consent, reach the moment you set (the order received page, or the

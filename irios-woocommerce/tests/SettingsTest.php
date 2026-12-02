@@ -37,6 +37,29 @@ final class SettingsTest extends WordPressTestCase {
 		$this->assertSame( Settings::CONSENT_ALWAYS, $s->consent_mode() );
 	}
 
+	public function test_a_new_install_starts_with_irios_media_off(): void {
+		$this->assertFalse( ( new Settings( array() ) )->enabled() );
+		$this->assertFalse( ( new Settings( array( 'js_domain' => 'shop.iriosmedia.online', 'store_id' => '7', 'enabled' => 'no' ) ) )->is_configured() );
+		$this->assertTrue( ( new Settings( array( 'js_domain' => 'shop.iriosmedia.online', 'store_id' => '7', 'enabled' => 'yes' ) ) )->is_configured() );
+	}
+
+	/** 1.0 had no "Enable IRIOS Media": a store that saved its settings then was running, and keeps running. */
+	public function test_settings_saved_before_the_switch_existed_stay_on(): void {
+		$s = new Settings( array( 'js_domain' => 'shop.iriosmedia.online', 'store_id' => '7' ) );
+
+		$this->assertTrue( $s->enabled() );
+		$this->assertTrue( $s->is_configured() );
+	}
+
+	public function test_the_update_check_is_on_until_turned_off(): void {
+		$this->assertTrue( ( new Settings( array() ) )->check_updates() );
+		$this->assertFalse( ( new Settings( array( 'check_updates' => 'no' ) ) )->check_updates() );
+	}
+
+	public function test_the_external_consent_platform_mode_is_kept(): void {
+		$this->assertSame( Settings::CONSENT_EXTERNAL, ( new Settings( array( 'consent_mode' => 'external' ) ) )->consent_mode() );
+	}
+
 	public function test_unknown_consent_mode_falls_back_to_consent_api(): void {
 		$this->assertSame( Settings::CONSENT_WP_CONSENT_API, ( new Settings( array( 'consent_mode' => 'never' ) ) )->consent_mode() );
 	}

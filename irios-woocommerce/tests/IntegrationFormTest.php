@@ -52,7 +52,7 @@ final class IntegrationFormTest extends WordPressTestCase {
 			$this->assertArrayHasKey( $key, $this->integration->form_fields );
 		}
 		$this->assertSame(
-			array( Settings::CONSENT_WP_CONSENT_API, Settings::CONSENT_ASESOR_COOKIES, Settings::CONSENT_ALWAYS ),
+			array( Settings::CONSENT_WP_CONSENT_API, Settings::CONSENT_ASESOR_COOKIES, Settings::CONSENT_EXTERNAL, Settings::CONSENT_ALWAYS ),
 			array_keys( $this->integration->form_fields['consent_mode']['options'] )
 		);
 	}

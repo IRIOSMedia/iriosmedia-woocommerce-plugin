@@ -15,6 +15,12 @@ final class Consent {
 	public const ASESOR_COOKIE = 'cdp_cookie_consent';
 
 	/**
+	 * External mode: the answer the consent platform gave through window.IriosWoo.setConsent(), "1" or "0". Read here
+	 * too, so the store knows it (the visitor context, the IRIOS uid kept on the order).
+	 */
+	public const COOKIE = 'irios_consent';
+
+	/**
 	 * The registered customer's last answer (user meta, yes/no): what decides whether they are in the customers feed.
 	 * Set when a logged-in customer is seen with consent, when they withdraw it and at checkout with the order's answer.
 	 * The same key as the order's own answer (Orders::CONSENT_META), each on its own object.
@@ -59,6 +65,9 @@ final class Consent {
 	public static function granted( Settings $settings ): bool {
 		if ( Settings::CONSENT_ALWAYS === $settings->consent_mode() ) {
 			return true;
+		}
+		if ( Settings::CONSENT_EXTERNAL === $settings->consent_mode() ) {
+			return isset( $_COOKIE[ self::COOKIE ] ) && '1' === $_COOKIE[ self::COOKIE ];
 		}
 		if ( Settings::CONSENT_ASESOR_COOKIES === $settings->consent_mode() ) {
 			$raw = isset( $_COOKIE[ self::ASESOR_COOKIE ] ) ? wp_unslash( (string) $_COOKIE[ self::ASESOR_COOKIE ] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, validated when decoded

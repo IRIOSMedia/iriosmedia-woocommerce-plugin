@@ -175,6 +175,17 @@ describe("push notifications", () => {
     expect(registered).toEqual([]);
   });
 
+  it("never on a sensitive page: the subscription carries the shopper's identifiers", async () => {
+    const registered = [];
+    const visit = (window) => {
+      browser(registered)(window);
+      window.sessionStorage.setItem("irios_push_pages", "5");
+    };
+    store = storefront({ page: { type: "product", pageType: "PRODUCT_DETAIL", sensitive: true }, config: pushConfig("after_pages"), before: visit });
+    await settle(60);
+    expect(registered).toEqual([]);
+  });
+
   it("after N pages: from the Nth page of the visit; if the shopper said no, not again until the days have passed", async () => {
     const registered = [];
     const visit = (window) => {

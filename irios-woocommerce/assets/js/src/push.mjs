@@ -1,5 +1,6 @@
 import { cfg, page } from './config.mjs';
 import { adUser, hasConsent } from './consent.mjs';
+import { sensitivePage } from './sensitive.mjs';
 import { loadLoader } from './tracker.mjs';
 
 // ---- Push notifications ---------------------------------------------------------------------------------------
@@ -82,6 +83,10 @@ export function pushOnPage() {
 		}
 		var asked = Number( stored( 'localStorage', PUSH_ASKED_KEY ) || 0 );
 		if ( window.Notification.permission === 'default' && Date.now() - asked < Number( push.repeatDays ) * DAY_MS ) {
+			return;
+		}
+		// Not on a sensitive page (sensitive categories): the subscription carries the shopper's identifiers
+		if ( sensitivePage() ) {
 			return;
 		}
 		var moment = push.trigger === 'after_pages'

@@ -4,7 +4,25 @@ Changes in each version of IRIOS Media for WooCommerce. Download any version fro
 
 ## Unreleased
 
+### Added
+
+- **External consent platform.** A new **Consent** mode for stores with their own consent platform (OneTrust,
+  Cookiebot, Usercentrics…) that does not use the WP Consent API: the platform calls
+  `window.IriosWoo.setConsent(true | false)` with the shopper's answer, also before the plugin's script has loaded.
+  The answer is kept in the `irios_consent` cookie, which the store reads too.
+- **Tell me about new versions** (General): the update check can now be turned off from the settings. The
+  `irios_woocommerce_check_updates` filter still works.
+
 ### Changed
+
+- **Enable IRIOS Media is off on a new install,** like the other IRIOS Media integrations. Stores that already use
+  the plugin keep it on: nothing to do when updating.
+- **Setting names, the same in every IRIOS Media integration:** the switches of each section are now **Enable
+  Sponsored Products**, **Enable Display** and **Enable Push Notifications**; the "Sensitive Data" section is now
+  **Privacy**, with **Treat all searches as sensitive** as the name of its setting; and the **Always** consent mode
+  reads "Always (consent handled elsewhere)". Only the names change: the stored settings stay as they were.
+- **Push: never on a sensitive page.** The browser prompt is no longer shown on the page of a sensitive category or
+  product, because the subscription carries the shopper's identifiers.
 
 - **Push: a shopper who left without answering is invited again on the next visit.** Until now the invitation counted
   as asked as soon as it was shown, so a shopper who went to another page without seeing or answering it was not

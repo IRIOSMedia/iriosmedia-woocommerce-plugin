@@ -1,6 +1,9 @@
 import { DEDUP_MS, cfg, state } from './config.mjs';
-import { hasConsent } from './consent.mjs';
-import { start } from './tracker.mjs';
+import { earlyCalls, hasConsent, storeConsent } from './consent.mjs';
+import { start, stop } from './tracker.mjs';
+
+/** The calls made before this script loaded (setConsent, track), taken before window.IriosWoo is replaced. */
+export var early = earlyCalls();
 
 // ---- API for store events -----------------------------------------------------------------------------------------
 
@@ -47,6 +50,21 @@ export function send( event ) {
 }
 
 window.IriosWoo = {
+	/**
+	 * For the "External consent platform" mode: the store's consent platform calls it when the shopper decides. The
+	 * answer is kept in the irios_consent cookie and applied at once: yes starts everything, no stops it and reports
+	 * the withdrawal. In any other mode it does nothing.
+	 */
+	setConsent: function ( granted ) {
+		if ( ! storeConsent( !! granted ) ) {
+			return;
+		}
+		if ( granted ) {
+			start();
+		} else {
+			stop();
+		}
+	},
 	/** Queues or sends an event ({id, value} or {id, products}). Without consent, it is dropped. */
 	track: function ( event ) {
 		if ( ! hasConsent() ) {

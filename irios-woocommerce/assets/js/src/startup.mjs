@@ -1,5 +1,6 @@
 import { cfg, isConfigured, state } from './config.mjs';
-import { asesorConsent, hasConsent } from './consent.mjs';
+import { asesorConsent, hasConsent, storeConsent } from './consent.mjs';
+import { early } from './events-api.mjs';
 import { renderAds, start, stop } from './tracker.mjs';
 // Only for what it hooks on load: the listeners that watch the theme's search box
 import './live-search.mjs';
@@ -44,12 +45,32 @@ document.addEventListener( 'wp_listen_for_consent_change', function ( e ) {
 	}
 } );
 
+// A consent platform that answered before this script loaded: its last answer counts, and the context the <head>
+// asked for (with the answer from before) is not used
+var answeredEarly = false;
+early.forEach( function ( call ) {
+	if ( call && call[ 0 ] === 'setConsent' ) {
+		answeredEarly = storeConsent( !! ( call[ 1 ] && call[ 1 ][ 0 ] ) ) || answeredEarly;
+	}
+} );
+
 if ( hasConsent() ) {
 	// The consent was already known in the <head>, which asked the store for the context then (Assets::early_context)
-	state.earlyContext = window.__iriosWooContext || null;
+	state.earlyContext = answeredEarly ? null : window.__iriosWooContext || null;
 	start();
 } else {
 	// Without consent, contextual ads only: no tracker, no events, no identifiers
 	renderAds();
 }
+
+// The events sent before this script loaded, as if sent now (without consent they are dropped)
+early.forEach( function ( call ) {
+	if ( call && call[ 0 ] === 'track' ) {
+		try {
+			window.IriosWoo.track.apply( null, call[ 1 ] || [] );
+		} catch ( e ) {
+			// never break the store
+		}
+	}
+} );
 }

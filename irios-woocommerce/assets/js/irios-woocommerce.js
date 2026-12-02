@@ -169,10 +169,10 @@
     }
   }
   function fetchContext() {
-    var early = state.earlyContext;
+    var early2 = state.earlyContext;
     state.earlyContext = null;
-    if (early) {
-      return early.then(function(body) {
+    if (early2) {
+      return early2.then(function(body) {
         return body ? fromBody(body) : fetchContext();
       }, function() {
         return fetchContext();
@@ -254,6 +254,9 @@
     if (cfg.consentMode === "always") {
       return true;
     }
+    if (cfg.consentMode === "external") {
+      return readCookie(cfg.consentCookie) === "1";
+    }
     if (cfg.consentMode === "asesor_cookies") {
       return asesorConsent();
     }
@@ -261,6 +264,18 @@
   }
   function adUser(pageType) {
     return hasConsent() && !sensitiveAds(pageType) ? { uids: state.uids, sessionId: state.sessionId, consent: { gdpr: true } } : { consent: { gdpr: false } };
+  }
+  function storeConsent(granted) {
+    if (cfg.consentMode !== "external") {
+      return false;
+    }
+    var secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = cfg.consentCookie + "=" + (granted ? "1" : "0") + "; Max-Age=31536000; path=/; SameSite=Lax" + secure;
+    return true;
+  }
+  function earlyCalls() {
+    var early2 = window.IriosWoo;
+    return early2 && early2._queued === true && Array.isArray(early2._queue) ? early2._queue.slice() : [];
   }
   function asesorConsent() {
     var name = window.cdpCookiesConfig && window.cdpCookiesConfig.cookieName || cfg.asesorCookie;
@@ -1119,59 +1134,6 @@
     observer.observe(slot, { childList: true, subtree: true, attributes: true });
   }
 
-  // irios-woocommerce/assets/js/src/events-api.mjs
-  function enqueue(event) {
-    if (state.ready) {
-      send(event);
-    } else {
-      state.queue.push(event);
-    }
-  }
-  function isDuplicate(event) {
-    var key = JSON.stringify([event.id, event.value, event.products]);
-    var now2 = Date.now();
-    var last = state.recent[key];
-    Object.keys(state.recent).forEach(function(old) {
-      if (now2 - state.recent[old] >= DEDUP_MS) {
-        delete state.recent[old];
-      }
-    });
-    state.recent[key] = now2;
-    return last !== void 0 && now2 - last < DEDUP_MS;
-  }
-  function send(event) {
-    if (isDuplicate(event)) {
-      return;
-    }
-    var payload = Object.assign({}, event, {
-      storeId: cfg.storeId,
-      sessionId: state.sessionId,
-      uids: state.uids,
-      consent: { gdpr: true }
-      // only sent with consent
-    });
-    try {
-      new window.IriosEvent([payload]);
-    } catch (e) {
-      if (window.console) {
-        window.console.warn("[irios] event not sent", payload.id, e);
-      }
-    }
-  }
-  window.IriosWoo = {
-    /** Queues or sends an event ({id, value} or {id, products}). Without consent, it is dropped. */
-    track: function(event) {
-      if (!hasConsent()) {
-        return;
-      }
-      enqueue(event);
-      start();
-    },
-    context: function() {
-      return { ready: state.ready, uids: state.uids.slice(), sessionId: state.sessionId };
-    }
-  };
-
   // irios-woocommerce/assets/js/src/events.mjs
   var PENDING_SEARCH_KEY = "irios_pending_search";
   function pageEvents() {
@@ -1326,6 +1288,9 @@
       if (window.Notification.permission === "default" && Date.now() - asked < Number(push.repeatDays) * DAY_MS) {
         return;
       }
+      if (sensitivePage()) {
+        return;
+      }
       var moment = push.trigger === "after_pages" ? pages >= Number(push.afterPages) : page.pageType === "CONFIRMATION";
       if (!moment) {
         return;
@@ -1465,6 +1430,75 @@
       removeBrowserId();
     }
   }
+
+  // irios-woocommerce/assets/js/src/events-api.mjs
+  var early = earlyCalls();
+  function enqueue(event) {
+    if (state.ready) {
+      send(event);
+    } else {
+      state.queue.push(event);
+    }
+  }
+  function isDuplicate(event) {
+    var key = JSON.stringify([event.id, event.value, event.products]);
+    var now2 = Date.now();
+    var last = state.recent[key];
+    Object.keys(state.recent).forEach(function(old) {
+      if (now2 - state.recent[old] >= DEDUP_MS) {
+        delete state.recent[old];
+      }
+    });
+    state.recent[key] = now2;
+    return last !== void 0 && now2 - last < DEDUP_MS;
+  }
+  function send(event) {
+    if (isDuplicate(event)) {
+      return;
+    }
+    var payload = Object.assign({}, event, {
+      storeId: cfg.storeId,
+      sessionId: state.sessionId,
+      uids: state.uids,
+      consent: { gdpr: true }
+      // only sent with consent
+    });
+    try {
+      new window.IriosEvent([payload]);
+    } catch (e) {
+      if (window.console) {
+        window.console.warn("[irios] event not sent", payload.id, e);
+      }
+    }
+  }
+  window.IriosWoo = {
+    /**
+     * For the "External consent platform" mode: the store's consent platform calls it when the shopper decides. The
+     * answer is kept in the irios_consent cookie and applied at once: yes starts everything, no stops it and reports
+     * the withdrawal. In any other mode it does nothing.
+     */
+    setConsent: function(granted) {
+      if (!storeConsent(!!granted)) {
+        return;
+      }
+      if (granted) {
+        start();
+      } else {
+        stop();
+      }
+    },
+    /** Queues or sends an event ({id, value} or {id, products}). Without consent, it is dropped. */
+    track: function(event) {
+      if (!hasConsent()) {
+        return;
+      }
+      enqueue(event);
+      start();
+    },
+    context: function() {
+      return { ready: state.ready, uids: state.uids.slice(), sessionId: state.sessionId };
+    }
+  };
 
   // irios-woocommerce/assets/js/src/live-search.mjs
   var live = { timer: null, prefetch: null, ads: {}, typedInput: null, watch: null, found: false };
@@ -1722,12 +1756,27 @@
         stop();
       }
     });
+    answeredEarly = false;
+    early.forEach(function(call) {
+      if (call && call[0] === "setConsent") {
+        answeredEarly = storeConsent(!!(call[1] && call[1][0])) || answeredEarly;
+      }
+    });
     if (hasConsent()) {
-      state.earlyContext = window.__iriosWooContext || null;
+      state.earlyContext = answeredEarly ? null : window.__iriosWooContext || null;
       start();
     } else {
       renderAds();
     }
+    early.forEach(function(call) {
+      if (call && call[0] === "track") {
+        try {
+          window.IriosWoo.track.apply(null, call[1] || []);
+        } catch (e) {
+        }
+      }
+    });
   }
   var lastConsent;
+  var answeredEarly;
 })();

@@ -16,7 +16,7 @@ final class AssetsConfigTest extends WordPressTestCase {
 		parent::setUp();
 		Functions\when( 'esc_url_raw' )->returnArg();
 		Functions\when( 'rest_url' )->alias( fn ( string $path ) => 'https://shop.test/wp-json/' . $path );
-		Functions\when( 'wp_create_nonce' )->justReturn( 'un-nonce' );
+		Functions\when( 'wp_create_nonce' )->justReturn( 'a-nonce' );
 		Functions\when( 'get_woocommerce_currency' )->justReturn( 'EUR' );
 		Functions\when( 'wp_get_theme' )->alias( fn ( string $slug = '' ) => new \WP_Theme( '' === $slug ? 'Storefront' : ucfirst( $slug ) ) );
 		Functions\when( 'get_option' )->justReturn( '' );
@@ -134,9 +134,18 @@ final class AssetsConfigTest extends WordPressTestCase {
 		$this->assertStringStartsWith( '<script id="irios-early-context">', $html );
 		$this->assertStringContainsString( '"mode":"asesor_cookies"', $html );
 		$this->assertStringContainsString( '"url":"https:\/\/shop.test\/wp-json\/irios\/v1\/context"', $html );
-		$this->assertStringContainsString( '"nonce":"un-nonce"', $html );
+		$this->assertStringContainsString( '"nonce":"a-nonce"', $html );
 		$this->assertStringContainsString( 'w.__iriosWooContext=w.fetch(', $html );
 		$this->assertStringNotContainsString( 'uids', $html, 'the answer is read in the browser, never printed' );
+	}
+
+	public function test_the_head_keeps_the_calls_made_before_the_plugin_js_and_reads_the_external_answer(): void {
+		Functions\when( 'wp_json_encode' )->alias( fn ( $data ) => json_encode( $data ) );
+		$html = Assets::early_context_html( new Settings( array( 'js_domain' => 'shop.iriosmedia.online', 'store_id' => '33', 'consent_mode' => 'external' ) ) );
+
+		$this->assertStringContainsString( '"mode":"external"', $html );
+		$this->assertStringContainsString( '"external":"irios_consent"', $html );
+		$this->assertStringContainsString( 'w.IriosWoo={_queued:true,_queue:q,setConsent:k("setConsent"),track:k("track")}', $html );
 	}
 
 	private function settings( array $values ): void {

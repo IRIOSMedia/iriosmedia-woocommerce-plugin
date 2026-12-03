@@ -10,6 +10,9 @@ Changes in each version of IRIOS Media for WooCommerce. Download any version fro
   Cookiebot, Usercentrics…) that does not use the WP Consent API: the platform calls
   `window.IriosWoo.setConsent(true | false)` with the shopper's answer, also before the plugin's script has loaded.
   The answer is kept in the `irios_consent` cookie, which the store reads too.
+- **Google Consent Mode v2.** A new **Consent** mode for cookie banners that set Google Consent Mode v2: the plugin
+  reads the shopper's answer from `dataLayer` (`ad_storage` granted, and neither `ad_user_data` nor
+  `ad_personalization` denied) and keeps it in the `irios_consent` cookie.
 - **Tell me about new versions** (General): the update check can now be turned off from the settings. The
   `irios_woocommerce_check_updates` filter still works.
 

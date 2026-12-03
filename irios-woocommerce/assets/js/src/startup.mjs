@@ -1,5 +1,6 @@
 import { cfg, isConfigured, state } from './config.mjs';
 import { asesorConsent, hasConsent, storeConsent } from './consent.mjs';
+import { applyConsentMode } from './gcm.mjs';
 import { early } from './events-api.mjs';
 import { renderAds, start, stop } from './tracker.mjs';
 // Only for what it hooks on load: the listeners that watch the theme's search box
@@ -36,6 +37,20 @@ if ( cfg.consentMode === 'asesor_cookies' ) {
 	}, 1000 );
 }
 
+// Google Consent Mode: the banner's consent commands are read every second (Google's own scripts wrap dataLayer.push
+// too); a change of the stored answer starts or stops everything
+if ( cfg.consentMode === 'google_consent_mode' ) {
+	window.setInterval( function () {
+		if ( applyConsentMode() ) {
+			if ( hasConsent() ) {
+				start();
+			} else {
+				stop();
+			}
+		}
+	}, 1000 );
+}
+
 document.addEventListener( 'wp_listen_for_consent_change', function ( e ) {
 	var changes = e.detail || {};
 	if ( changes[ cfg.consentCategory ] === 'allow' ) {
@@ -48,6 +63,11 @@ document.addEventListener( 'wp_listen_for_consent_change', function ( e ) {
 // A consent platform that answered before this script loaded: its last answer counts, and the context the <head>
 // asked for (with the answer from before) is not used
 var answeredEarly = false;
+try {
+	answeredEarly = applyConsentMode();
+} catch ( e ) {
+	// never break the store
+}
 early.forEach( function ( call ) {
 	if ( call && call[ 0 ] === 'setConsent' ) {
 		answeredEarly = storeConsent( !! ( call[ 1 ] && call[ 1 ][ 0 ] ) ) || answeredEarly;

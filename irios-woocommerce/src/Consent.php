@@ -66,7 +66,8 @@ final class Consent {
 		if ( Settings::CONSENT_ALWAYS === $settings->consent_mode() ) {
 			return true;
 		}
-		if ( Settings::CONSENT_EXTERNAL === $settings->consent_mode() ) {
+		// External platform or Google Consent Mode: the browser keeps the answer in the irios_consent cookie
+		if ( in_array( $settings->consent_mode(), array( Settings::CONSENT_EXTERNAL, Settings::CONSENT_GOOGLE ), true ) ) {
 			return isset( $_COOKIE[ self::COOKIE ] ) && '1' === $_COOKIE[ self::COOKIE ];
 		}
 		if ( Settings::CONSENT_ASESOR_COOKIES === $settings->consent_mode() ) {

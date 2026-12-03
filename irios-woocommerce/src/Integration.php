@@ -74,6 +74,7 @@ final class Integration extends \WC_Integration {
 					Settings::CONSENT_WP_CONSENT_API => 'WP Consent API (recommended)',
 					Settings::CONSENT_ASESOR_COOKIES => 'Asesor de Cookies RGPD (webartesanal.com banner)',
 					Settings::CONSENT_EXTERNAL       => 'External consent platform (it calls window.IriosWoo.setConsent(true | false))',
+					Settings::CONSENT_GOOGLE         => 'Google Consent Mode v2 (any cookie banner that sets it)',
 					Settings::CONSENT_ALWAYS         => 'Always (consent handled elsewhere)',
 				),
 				'description' => 'Until the visitor accepts marketing cookies, only contextual ads are requested: no identifiers, no IRIOS Media cookies and no events.',

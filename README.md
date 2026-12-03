@@ -175,7 +175,7 @@ These are the settings every store needs.
 | Enable IRIOS Media | The main switch, off on a new install: turn it on once the domain and the Store ID are set. Nothing is loaded without the domain and the Store ID either. A store that already used the plugin before this switch existed keeps it on. |
 | IRIOS Media domain | The domain of your store's network, given by IRIOS Media. Write it without `https://` and without a path (e.g. `example.iriosmedia.online`). The IRIOS Media scripts are loaded from it. |
 | Store ID | The numeric id of your store in IRIOS Media, given by IRIOS Media. Below it, the page says whether the product webhooks to the sync service are working ([Webhooks](#webhooks)). |
-| Consent | How the plugin knows whether the visitor accepted marketing cookies. The options are **WP Consent API** (recommended, with a compatible banner), **Asesor de Cookies RGPD** (reads that banner's `cdp_cookie_consent` cookie), **External consent platform** (your consent platform tells the plugin) and **Always** (consent handled elsewhere). See below. |
+| Consent | How the plugin knows whether the visitor accepted marketing cookies. The options are **WP Consent API** (recommended, with a compatible banner), **Asesor de Cookies RGPD** (reads that banner's `cdp_cookie_consent` cookie), **External consent platform** (your consent platform tells the plugin), **Google Consent Mode v2** (reads what your banner sets for Google) and **Always** (consent handled elsewhere). See below. |
 | Tell me about new versions | Shows a notice in the admin when there is a newer release of the plugin. On by default. See [Updates](#updates). |
 
 <a id="consent"></a>
@@ -231,6 +231,13 @@ Choose the **Consent** mode that matches your banner:
   ```
 
   (`C0004` is OneTrust's usual "targeting cookies" group; use the group your platform gives to marketing.)
+- **Google Consent Mode v2**. Use it if your cookie banner sets Google Consent Mode v2 (most banners do, because
+  Google requires it for its own ads) and does not use the WP Consent API. The plugin reads the banner's consent
+  commands in `dataLayer`: the shopper consents when `ad_storage` is `granted` and neither `ad_user_data` nor
+  `ad_personalization` is `denied` (a banner that does not set these two is judged by `ad_storage` alone). Until the
+  shopper answers there is no consent. Only the shopper's answer (a consent `update`) can withdraw consent: a default
+  of `denied`, which many banners set again on every page before they apply the answer they kept, is not a
+  withdrawal. The answer is stored in the `irios_consent` cookie, as with an external consent platform.
 - **Always**. Every visitor counts as having consented. Use it only when the store obtains consent another way, for
   example with a banner that blocks the plugin's script (`irios-woocommerce-js`) until the visitor gives marketing
   consent. In that case no ads are shown at all before consent, not even contextual ones.

@@ -56,6 +56,10 @@ final class SettingsTest extends WordPressTestCase {
 		$this->assertFalse( ( new Settings( array( 'check_updates' => 'no' ) ) )->check_updates() );
 	}
 
+	public function test_the_google_consent_mode_is_kept(): void {
+		$this->assertSame( Settings::CONSENT_GOOGLE, ( new Settings( array( 'consent_mode' => 'google_consent_mode' ) ) )->consent_mode() );
+	}
+
 	public function test_the_external_consent_platform_mode_is_kept(): void {
 		$this->assertSame( Settings::CONSENT_EXTERNAL, ( new Settings( array( 'consent_mode' => 'external' ) ) )->consent_mode() );
 	}

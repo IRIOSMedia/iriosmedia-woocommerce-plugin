@@ -86,7 +86,7 @@ final class Assets {
 		$script = '(function(w,d,c){if(!w.IriosWoo){var q=[],k=function(n){return function(){q.push([n,Array.prototype.slice.call(arguments)]);};};'
 			. 'w.IriosWoo={_queued:true,_queue:q,setConsent:k("setConsent"),track:k("track")};}'
 			. 'function y(){if(c.mode==="always"){return true;}'
-			. 'if(c.mode==="external"){return (" "+d.cookie+";").indexOf(" "+c.external+"=1;")!==-1;}'
+			. 'if(c.mode==="external"||c.mode==="google_consent_mode"){return (" "+d.cookie+";").indexOf(" "+c.external+"=1;")!==-1;}'
 			. 'if(c.mode==="asesor_cookies"){'
 			. 'var n=(w.cdpCookiesConfig&&w.cdpCookiesConfig.cookieName)||c.cookie,p=d.cookie?d.cookie.split("; "):[],i;'
 			. 'for(i=0;i<p.length;i++){if(p[i].indexOf(n+"=")===0){'

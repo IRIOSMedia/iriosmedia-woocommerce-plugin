@@ -16,6 +16,8 @@ final class Settings {
 	public const CONSENT_ASESOR_COOKIES = 'asesor_cookies';
 	/** A consent platform of the store's own (OneTrust, Cookiebot…) calls window.IriosWoo.setConsent(true | false). */
 	public const CONSENT_EXTERNAL = 'external';
+	/** The store's cookie banner sets Google Consent Mode v2; the plugin reads it in the browser (assets/js/src/gcm.mjs). */
+	public const CONSENT_GOOGLE = 'google_consent_mode';
 
 	/**
 	 * Automatic positions of a Display placement: the common catalog of every IRIOS Media integration (WooCommerce,
@@ -500,7 +502,7 @@ final class Settings {
 
 	public function consent_mode(): string {
 		$mode = $this->values['consent_mode'];
-		return in_array( $mode, array( self::CONSENT_ALWAYS, self::CONSENT_ASESOR_COOKIES, self::CONSENT_EXTERNAL ), true )
+		return in_array( $mode, array( self::CONSENT_ALWAYS, self::CONSENT_ASESOR_COOKIES, self::CONSENT_EXTERNAL, self::CONSENT_GOOGLE ), true )
 			? $mode
 			: self::CONSENT_WP_CONSENT_API;
 	}

@@ -38,6 +38,16 @@ final class ConsentGrantedTest extends WordPressTestCase {
 		$this->assertFalse( $this->granted( Settings::CONSENT_EXTERNAL ), 'only "1" counts' );
 	}
 
+	public function test_google_consent_mode_follows_the_answer_the_browser_stored(): void {
+		$this->assertFalse( $this->granted( Settings::CONSENT_GOOGLE ), 'no answer yet: no consent' );
+
+		$_COOKIE[ Consent::COOKIE ] = '1';
+		$this->assertTrue( $this->granted( Settings::CONSENT_GOOGLE ) );
+
+		$_COOKIE[ Consent::COOKIE ] = '0';
+		$this->assertFalse( $this->granted( Settings::CONSENT_GOOGLE ) );
+	}
+
 	public function test_the_external_answer_does_not_count_in_another_mode(): void {
 		$_COOKIE[ Consent::COOKIE ] = '1';
 		$this->assertFalse( $this->granted( Settings::CONSENT_ASESOR_COOKIES ) );

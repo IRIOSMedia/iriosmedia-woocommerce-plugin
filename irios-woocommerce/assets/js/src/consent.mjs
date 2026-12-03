@@ -18,7 +18,7 @@ export function hasConsent() {
 	if ( cfg.consentMode === 'always' ) {
 		return true;
 	}
-	if ( cfg.consentMode === 'external' ) {
+	if ( cfg.consentMode === 'external' || cfg.consentMode === 'google_consent_mode' ) {
 		return readCookie( cfg.consentCookie ) === '1';
 	}
 	if ( cfg.consentMode === 'asesor_cookies' ) {

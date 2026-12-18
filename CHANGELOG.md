@@ -2,7 +2,7 @@
 
 Changes in each version of IRIOS Media for WooCommerce. Download any version from the [releases](../../releases).
 
-## Unreleased
+## 1.5.0 - 2026-12-18
 
 ### Added
 

@@ -205,6 +205,10 @@ customers whose last answer is "yes" are given to IRIOS Media, and they are give
 who signs up and accepts is sent even if they never buy anything. Customers whose last answer is "no" are never sent.
 Each order keeps its own answer, given at checkout.
 
+A customer who had said "yes" and then buys without consent, for example from another browser where they never
+accepted the cookies, withdraws it too: the order is sent without identifiers and the store notes a withdrawal of
+that customer, so that IRIOS Media erases them.
+
 Choose the **Consent** mode that matches your banner:
 
 - **WP Consent API** (recommended). Use it if your cookie banner supports the WP Consent API.

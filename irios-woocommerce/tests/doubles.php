@@ -160,8 +160,13 @@ class WC_Product {
 class WC_Order {
 	public array $meta  = array();
 	public int $saves   = 0;
+	public int $id      = 0;
 	/** Registered customer who placed it; 0 for a guest. */
 	public int $customer_id = 0;
+
+	public function get_id() {
+		return $this->id;
+	}
 
 	public function get_customer_id() {
 		return $this->customer_id;

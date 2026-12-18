@@ -23,7 +23,7 @@ namespace Irios\WooCommerce;
 final class Feed {
 
 	public const NAMESPACE = 'irios/v1';
-	private const PAID     = array( 'processing', 'completed' );
+	public const PAID      = array( 'processing', 'completed' );
 	private const MAX_PAGE = 100;
 
 	public static function register(): void {

@@ -304,17 +304,19 @@
   function readConsentMode() {
     var layer = window.dataLayer;
     if (!Array.isArray(layer)) {
-      return;
+      return false;
     }
     if (layer !== gcm.layer) {
       gcm.layer = layer;
       gcm.read = 0;
     }
+    var read = false;
     for (; gcm.read < layer.length; gcm.read++) {
       var command = consentCommand(layer[gcm.read]);
       if (!command) {
         continue;
       }
+      read = true;
       SIGNALS.forEach(function(signal) {
         var value = command[1][signal];
         if (value !== "granted" && value !== "denied") {
@@ -328,6 +330,7 @@
         }
       });
     }
+    return read;
   }
   function consentModeAnswer() {
     var merged = {};
@@ -340,10 +343,9 @@
     return merged.ad_storage === "granted" && merged.ad_user_data !== "denied" && merged.ad_personalization !== "denied";
   }
   function applyConsentMode() {
-    if (cfg.consentMode !== "google_consent_mode") {
+    if (cfg.consentMode !== "google_consent_mode" || !readConsentMode()) {
       return false;
     }
-    readConsentMode();
     var answer = consentModeAnswer();
     var stored2 = readCookie(cfg.consentCookie);
     if (answer === null || !gcm.updated && (answer === false || stored2 === "1" || stored2 === "0")) {
@@ -1818,7 +1820,11 @@
     }
     if (cfg.consentMode === "google_consent_mode") {
       window.setInterval(function() {
-        if (applyConsentMode()) {
+        var changed = applyConsentMode();
+        var stored2 = readCookie(cfg.consentCookie);
+        var elsewhere = seenConsent !== void 0 && stored2 !== seenConsent;
+        seenConsent = stored2;
+        if (changed || elsewhere) {
           if (hasConsent()) {
             start();
           } else {
@@ -1861,5 +1867,6 @@
     });
   }
   var lastConsent;
+  var seenConsent;
   var answeredEarly;
 })();

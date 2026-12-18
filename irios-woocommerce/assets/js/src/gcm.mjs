@@ -25,23 +25,25 @@ function consentCommand( entry ) {
 }
 
 /**
- * Reads the consent commands added to dataLayer since the last time. A default for some regions only counts as if
- * it were for everyone when it denies: the most restrictive reading.
+ * Reads the consent commands added to dataLayer since the last time; true if there was any. A default for some
+ * regions only counts as if it were for everyone when it denies: the most restrictive reading.
  */
 export function readConsentMode() {
 	var layer = window.dataLayer;
 	if ( ! Array.isArray( layer ) ) {
-		return;
+		return false;
 	}
 	if ( layer !== gcm.layer ) {
 		gcm.layer = layer; // a new dataLayer (a script replaced it): read from its start
 		gcm.read = 0;
 	}
+	var read = false;
 	for ( ; gcm.read < layer.length; gcm.read++ ) {
 		var command = consentCommand( layer[ gcm.read ] );
 		if ( ! command ) {
 			continue;
 		}
+		read = true;
 		SIGNALS.forEach( function ( signal ) {
 			var value = command[ 1 ][ signal ];
 			if ( value !== 'granted' && value !== 'denied' ) {
@@ -55,6 +57,7 @@ export function readConsentMode() {
 			}
 		} );
 	}
+	return read;
 }
 
 /** The answer of Google Consent Mode: true, false, or null while there is none. */
@@ -70,15 +73,19 @@ export function consentModeAnswer() {
 }
 
 /**
- * Applies what Google Consent Mode says: the shopper's answer (an update) always; a default only when it grants and
- * there is no stored answer yet (a store whose default grants, outside the EU). A default that denies is not an
- * answer. Returns whether the stored answer changed.
+ * Applies what Google Consent Mode says, only when there are new consent commands: the shopper's answer (an update)
+ * always; a default only when it grants and there is no stored answer yet (a store whose default grants, outside the
+ * EU). A default that denies is not an answer. Returns whether the stored answer changed.
+ *
+ * Only new commands: an answer this page already applied is never stored again. Another tab of the same browser may
+ * have stored a newer one since (the cookie is shared), and storing this page's old answer over it would make the two
+ * tabs undo each other forever, each time giving and withdrawing consent (and asking IRIOS Media to erase the
+ * shopper).
  */
 export function applyConsentMode() {
-	if ( cfg.consentMode !== 'google_consent_mode' ) {
+	if ( cfg.consentMode !== 'google_consent_mode' || ! readConsentMode() ) {
 		return false;
 	}
-	readConsentMode();
 	var answer = consentModeAnswer();
 	var stored = readCookie( cfg.consentCookie );
 	if ( answer === null || ( ! gcm.updated && ( answer === false || stored === '1' || stored === '0' ) ) ) {

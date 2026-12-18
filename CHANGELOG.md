@@ -31,9 +31,16 @@ Changes in each version of IRIOS Media for WooCommerce. Download any version fro
   as asked as soon as it was shown, so a shopper who went to another page without seeing or answering it was not
   invited again for **Ask again after (days)**. Now only a "no" counts: "NO" in the invitation, or the browser's
   prompt closed without allowing. The help text of the setting says so.
+- **Buying without consent after a "yes" erases the customer in IRIOS Media.** A registered customer who had
+  consented and then places an order without consent, for example from another browser where they never accepted the
+  cookies, now withdraws their consent: the store notes the withdrawal, as when it is withdrawn from the cookie
+  banner, and IRIOS Media erases what it holds about them. Until now they only stopped being sent.
 
 ### Fixed
 
+- **A withdrawal repeated from another tab is noted once.** When the shopper withdrew consent with two tabs of the
+  store open, the second tab reported it again without the IRIOS cookie (the first one had already removed it), and
+  the store noted the customer a second time, so IRIOS Media was asked twice to erase them.
 - **A banner wider than the room the theme leaves fits in it.** The creative is shown at its own size (a 728×90 is
   728 px wide), so in a narrower column or a padded card it stuck out on both sides. It is now scaled down to the room
   there is, never up, with its "Sponsored" label at its top-right corner, and follows the room when the window is

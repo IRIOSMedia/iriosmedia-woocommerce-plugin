@@ -1,6 +1,7 @@
 import { cfg, isConfigured, state } from './config.mjs';
 import { asesorConsent, hasConsent, storeConsent } from './consent.mjs';
 import { applyConsentMode } from './gcm.mjs';
+import { readCookie } from './identity.mjs';
 import { early } from './events-api.mjs';
 import { renderAds, start, stop } from './tracker.mjs';
 // Only for what it hooks on load: the listeners that watch the theme's search box
@@ -38,10 +39,15 @@ if ( cfg.consentMode === 'asesor_cookies' ) {
 }
 
 // Google Consent Mode: the banner's consent commands are read every second (Google's own scripts wrap dataLayer.push
-// too); a change of the stored answer starts or stops everything
+// too); a change of the stored answer starts or stops everything, also when another tab of the same browser stored it
 if ( cfg.consentMode === 'google_consent_mode' ) {
+	var seenConsent;
 	window.setInterval( function () {
-		if ( applyConsentMode() ) {
+		var changed = applyConsentMode();
+		var stored = readCookie( cfg.consentCookie );
+		var elsewhere = seenConsent !== undefined && stored !== seenConsent;
+		seenConsent = stored;
+		if ( changed || elsewhere ) {
 			if ( hasConsent() ) {
 				start();
 			} else {

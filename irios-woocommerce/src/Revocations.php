@@ -121,8 +121,8 @@ final class Revocations {
 
 	/**
 	 * Records a withdrawal for a customer (0: none) and a browser (null: none). False when there is nobody to erase or
-	 * it repeats the last one with no consent given in between: for a customer, their last answer is still "no"; for
-	 * a browser alone, the same browser ID was already recorded (on withdrawal its cookie is removed, and a new
+	 * it repeats the last one with no consent given in between: for a customer, their last answer is still "no" (and,
+	 * without a browser, whatever was recorded before); for a browser alone, the same browser ID was already recorded (on withdrawal its cookie is removed, and a new
 	 * consent gets a new one). A customer's last withdrawal is also remembered on the customer (LAST_META), so this
 	 * still holds once its row has been purged.
 	 */
@@ -145,8 +145,15 @@ final class Revocations {
 		);
 		$fingerprint = hash( 'sha256', (string) wp_json_encode( $row ) );
 		if ( $user_id > 0 ) {
-			$repeated = 'no' === Consent::last_answer( $user_id )
-				&& ( get_user_meta( $user_id, self::LAST_META, true ) === $fingerprint || self::recorded( $row ) );
+			$answered_no = 'no' === Consent::last_answer( $user_id );
+			// Without a browser there is only the customer, and a customer whose last answer is "no" has nothing new to
+			// erase: every "yes" that ends is recorded as a withdrawal (here or at checkout, Orders). It happens when
+			// another tab that still had the old consent learns of the "no": the first one already removed irs1P
+			$repeated = $answered_no && (
+				null === $browser_id
+				|| get_user_meta( $user_id, self::LAST_META, true ) === $fingerprint
+				|| self::recorded( $row )
+			);
 		} else {
 			$repeated = self::recorded( $row );
 		}

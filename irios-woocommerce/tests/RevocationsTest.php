@@ -169,6 +169,15 @@ final class RevocationsTest extends WordPressTestCase {
 		$this->assertSame( Revocations::DB_VERSION, $this->options[ Revocations::DB_VERSION_OPTION ] );
 	}
 
+	public function test_a_repeat_from_another_tab_without_the_browser_cookie_is_not_recorded(): void {
+		$this->user_meta[7][ Consent::USER_META ] = 'yes';
+		$this->assertTrue( Revocations::record( 7, self::UUID ) );
+
+		// Another tab that still had the old consent learns of the "no": irs1P was already removed
+		$this->assertFalse( Revocations::record( 7, null ) );
+		$this->assertCount( 1, $this->wpdb->inserted );
+	}
+
 	public function test_after_a_new_consent_a_withdrawal_is_recorded_again(): void {
 		$this->user_meta[7][ Consent::USER_META ] = 'yes'; // seen with consent since the last one
 		$this->wpdb->var                          = '1';
